@@ -1,4 +1,4 @@
-# ==================== Unity ====================
+# ==================== Unity 临时目录 ====================
 [Ll]ibrary/
 [Tt]emp/
 [Oo]bj/
@@ -8,55 +8,63 @@
 [Uu]serSettings/
 [Rr]ecordings/
 [Mm]emoryCaptures/
-[Aa]ssets/Plugins/Editor/JetBrains/
 ExportedObj/
 .consulo/
+
+# ==================== IDE / 工程文件 ====================
+.vs/
+.idea/
+.vscode/
 *.csproj
 *.unityproj
 *.sln
+*.slnx
 *.suo
-*.tmp
 *.user
 *.userprefs
 *.pidb
 *.booproj
 *.svd
-*.pdb
-*.mdb
 *.opendb
 *.VC.db
-
-# Unity 元文件（场景/预制体的 .meta 必须提交，只忽略这些临时产物）
-*.pidb.meta
-*.pdb.meta
-*.mdb.meta
-
-# Unity 崩溃报告
-sysinfo.txt
-
-# ==================== IDE ====================
-.vs/
-.idea/
-.vscode/
 *.swp
 *.swo
+.vsconfig
+
+# ==================== 系统文件 ====================
 .DS_Store
 Thumbs.db
 Desktop.ini
 
+# ==================== Unity 临时产物 ====================
+*.tmp
+*.orig
+*.rej
+*.log
+*.cache
+sysinfo.txt
+
+# 只忽略这些崩溃/调试产物的 meta，场景与预制体的 .meta 必须提交
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
 # ==================== 构建产物 ====================
 *.apk
 *.aab
-*.unitypackage
 *.app
 *.exe
 *.zip
+*.unitypackage
 
-# ==================== 本地配置 ====================
-*.log
-*.cache
-*.orig
-*.rej
-.vsconfig
-*.slnx
+# ==================== QFramework ====================
+# 框架源码（Framework/ 与 Toolkits/）必须入库，否则换设备 clone 后编译报错
+# 只忽略 QaFTool 的下载缓存
+Assets/QFrameworkData/QaFTool/DownloadFile/*.zip
 
+# 编辑器本地状态（不入库）
+Assets/.qframework/
+
+# ==================== 注意 ====================
+# Packages/ 不再忽略 —— manifest.json 与 packages-lock.json 必须提交
+# *.unitypackage 已在上方忽略，QFramework 自带的 Example 包不会入库
