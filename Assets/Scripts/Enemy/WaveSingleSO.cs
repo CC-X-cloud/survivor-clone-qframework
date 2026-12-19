@@ -4,8 +4,8 @@ using UnityEngine;
 
 namespace WebProject
 {
-    [CreateAssetMenu(fileName = "WaveSingle", menuName = "Game Data/Enemy/Wave/Wave Single", order = 1)]
-    public class WaveSingleSO : ScriptableObject
+    [System.Serializable]
+    public struct WaveSingleSO
     {
         public float GenerateStartTime;
         public float GenerateEndTime;

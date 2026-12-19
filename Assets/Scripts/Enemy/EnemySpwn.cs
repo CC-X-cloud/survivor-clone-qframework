@@ -11,8 +11,9 @@ namespace WebProject
 		//测试字段
 		public GameObject EnemyPrefab;
 		public List<EnemySO> EnemyConfig;
-
-
+		
+		//这是单个对象池的数量，后面可以加一个同屏总数量。
+		public int maxCount = 100;
 		public GenerateWaveSO generateWaveSO;
 		public Transform player;
 
@@ -20,11 +21,10 @@ namespace WebProject
 
 		EnemyPoolSystems poolsSystem;
 
-		int cnt = 0;
         void Start()
 		{
-			poolsSystem = new EnemyPoolSystems(EnemyPrefab,player);
 			Camera = Camera.main;
+			poolsSystem = new EnemyPoolSystems(EnemyPrefab,player,Camera,maxCount);
         }
 
 		void Update()
@@ -32,27 +32,12 @@ namespace WebProject
 			GenerateLogic();
         }
 	
-		Vector3 AroundGenerate()
-		{
-			float halfHeight = Camera.orthographicSize;
-			float halfWidth = halfHeight * Camera.aspect;
-
-			float radius = Mathf.Sqrt(halfWidth * halfWidth + halfHeight * halfHeight) + 1.0f;
-
-			float RandomAngle = Random.Range(0f, 360f);
-
-			float x = radius * Mathf.Cos(RandomAngle * Mathf.Deg2Rad);
-			float y = radius * Mathf.Sin(RandomAngle * Mathf.Deg2Rad);
-
-			Vector3 spawnPosition = new Vector3(x, y, 0f);
-			return spawnPosition;
-        }
 		//生成逻辑
 		void GenerateLogic()
 		{
 			foreach(var Wave in generateWaveSO.waveSingleSOs)
 			{
-				if(Time.unscaledDeltaTime > Wave.GenerateStartTime && Time.unscaledDeltaTime < Wave.GenerateStartTime)
+				if(Time.unscaledDeltaTime > Wave.GenerateStartTime && Time.unscaledDeltaTime < Wave.GenerateEndTime)
 				{
 					//生成怪物逻辑注入EnemySO和玩家坐标引用
 					SingleWaveGenerate(Wave);
@@ -61,6 +46,8 @@ namespace WebProject
 		}
 		void SingleWaveGenerate(WaveSingleSO Wave)
 		{
+			if(poolsSystem.GetCountActiveAll() > maxCount) return;
+			//可以加入权重生成。
 			foreach(var data in Wave.enemySO)
 			{
 				poolsSystem.GetPool(data).Get();

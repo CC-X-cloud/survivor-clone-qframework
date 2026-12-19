@@ -13,4 +13,7 @@ MonoBehaviour:
   m_Name: GenerateWaveSO
   m_EditorClassIdentifier: 
   waveSingleSOs:
-  - {fileID: 11400000, guid: eb440f43405298a4aaf96152170b66ee, type: 2}
+  - GenerateStartTime: 0
+    GenerateEndTime: 500
+    enemySO:
+    - {fileID: 11400000, guid: 568c6c06363184f449a835d0505e1efc, type: 2}

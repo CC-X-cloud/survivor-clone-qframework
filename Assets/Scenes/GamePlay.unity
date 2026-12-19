@@ -725,7 +725,7 @@ MonoBehaviour:
   ViewControllerFullTypeName: 
   EnemyPrefab: {fileID: 673503382318777101, guid: f09c7cd09f13d6d4e9ff4ad3e107211e, type: 3}
   EnemyConfig: []
-  generateWaveSO: {fileID: 0}
+  generateWaveSO: {fileID: 11400000, guid: 3999a76d874072f48bd191f849813190, type: 2}
   player: {fileID: 859226917}
 --- !u!4 &1104011597
 Transform:
