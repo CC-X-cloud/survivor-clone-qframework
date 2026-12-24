@@ -13,7 +13,7 @@ public class WeaponRumTime
        this.level = config.level;
        this.attackHarm = config.attackHarm;
        this.attackInterval = config.attackInterval;
-       this.lastAttackTime = 0f;
+       this.lastAttackTime = float.NegativeInfinity; // CORE-LOOP: the first attack is ready immediately.
     }
 
     public void LevelUp()

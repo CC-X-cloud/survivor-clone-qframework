@@ -4,5 +4,5 @@ using UnityEngine;
 
 public interface IAttackStrategy
 {
-    void Execute(Transform player);
+    void Execute(Transform player,float damage);
 }

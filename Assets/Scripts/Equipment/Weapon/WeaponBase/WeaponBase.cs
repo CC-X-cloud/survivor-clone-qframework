@@ -1,43 +1,32 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
+﻿using UnityEngine;
 
 public class WeaponBase
 {
-    public string weaponID;
-    public Sprite icon;
-    public int maxLevel;
-    private IAttackStrategy attackStrategy;
-    private WeaponRumTime weaponData;
-    
+    readonly IAttackStrategy attackStrategy;
+    readonly WeaponRumTime weaponData;
+    readonly int maxLevel;
+
     public WeaponBase(WeaponSO config)
     {
-        //这里还要加入攻击策略的初始化,补：这个在装备系统里完成了。
-        weaponID = config.weaponID;
-        icon = config.icon;
-        maxLevel = config.maxLevel;
+        maxLevel = Mathf.Max(config.level, config.maxLevel);
         attackStrategy = config.attackStrategy;
         weaponData = new WeaponRumTime(config);
     }
-    public void DoAttack(Transform player,float timeNow)
+
+    public void DoAttack(Transform player, float timeNow)
     {
+        // CORE-LOOP: read the configured interval and update the timestamp only when firing.
+        float interval = Mathf.Max(0.01f, weaponData.attackInterval);
+        if (attackStrategy == null || timeNow - weaponData.lastAttackTime < interval) return;
+
         weaponData.lastAttackTime = timeNow;
-        if(IsCollDown(timeNow)) return;
-        attackStrategy?.Execute(player);
+        attackStrategy.Execute(player, weaponData.attackHarm);
     }
+
     public void LevelUp()
     {
-        weaponData.LevelUp();
+        if (!IsLevelMax()) weaponData.LevelUp();
     }
-    public bool IsLevelMax()
-    {
-        if(maxLevel == weaponData.level) return true;
-        return false;
-    }
-    public bool IsCollDown(float curTime)
-    {
-        float interval = curTime - weaponData.lastAttackTime;
-        if(interval >= weaponData.lastAttackTime) return true;
-        return false;
-    }
+
+    public bool IsLevelMax() => weaponData.level >= maxLevel;
 }

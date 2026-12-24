@@ -24,7 +24,7 @@ namespace WebProject
                 float x = radius * Mathf.Cos(RandomAngle * Mathf.Deg2Rad);
                 float y = radius * Mathf.Sin(RandomAngle * Mathf.Deg2Rad);
 
-                Vector3 spawnPosition = new Vector3(x, y, 0f);
+                Vector3 spawnPosition = new Vector3(camera.transform.position.x + x, camera.transform.position.y + y, 0f); // CORE-LOOP: spawn around the current camera, not the world origin.
                 return spawnPosition;
             }
     }

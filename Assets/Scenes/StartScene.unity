@@ -734,6 +734,55 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 713158195}
   m_CullTransparentMesh: 1
+--- !u!1 &936260021 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1000011747922128, guid: c70aac0028afd42eabc9e0c55824c824, type: 3}
+  m_PrefabInstance: {fileID: 1940282460}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &936260023
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 936260021}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_RenderShadows: 1
+  m_RequiresDepthTextureOption: 2
+  m_RequiresOpaqueTextureOption: 2
+  m_CameraType: 0
+  m_Cameras: []
+  m_RendererIndex: -1
+  m_VolumeLayerMask:
+    serializedVersion: 2
+    m_Bits: 1
+  m_VolumeTrigger: {fileID: 0}
+  m_VolumeFrameworkUpdateModeOption: 2
+  m_RenderPostProcessing: 0
+  m_Antialiasing: 0
+  m_AntialiasingQuality: 2
+  m_StopNaN: 0
+  m_Dithering: 0
+  m_ClearDepth: 1
+  m_AllowXRRendering: 1
+  m_AllowHDROutput: 1
+  m_UseScreenCoordOverride: 0
+  m_ScreenSizeOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_ScreenCoordScaleBias: {x: 0, y: 0, z: 0, w: 0}
+  m_RequiresDepthTexture: 0
+  m_RequiresColorTexture: 0
+  m_Version: 2
+  m_TaaSettings:
+    m_Quality: 3
+    m_FrameInfluence: 0.1
+    m_JitterScale: 1
+    m_MipBias: 0
+    m_VarianceClampScale: 0.9
+    m_ContrastAdaptiveSharpening: 0
 --- !u!1 &938405782
 GameObject:
   m_ObjectHideFlags: 0
@@ -994,17 +1043,6 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 224382408647199654, guid: c70aac0028afd42eabc9e0c55824c824, type: 3}
   m_PrefabInstance: {fileID: 1940282460}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1014824085 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8264529135108773101, guid: a9dddf3382bf72b47af0d93cdcce13c2, type: 3}
-  m_PrefabInstance: {fileID: 3171373416592102291}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1 &1370223411 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1000011782492680, guid: c70aac0028afd42eabc9e0c55824c824, type: 3}
@@ -1399,61 +1437,10 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 1000011782492680, guid: c70aac0028afd42eabc9e0c55824c824, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1370223414}
+    - targetCorrespondingSourceObject: {fileID: 1000011747922128, guid: c70aac0028afd42eabc9e0c55824c824, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 936260023}
   m_SourcePrefab: {fileID: 100100000, guid: c70aac0028afd42eabc9e0c55824c824, type: 3}
---- !u!114 &2082809205 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 679631840921231986, guid: a9dddf3382bf72b47af0d93cdcce13c2, type: 3}
-  m_PrefabInstance: {fileID: 3171373416592102291}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
---- !u!1 &2089128804 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 2912773832190146991, guid: a9dddf3382bf72b47af0d93cdcce13c2, type: 3}
-  m_PrefabInstance: {fileID: 3171373416592102291}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &2089128808
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2089128804}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b1840be88638aca40845d64b6f6553ee, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Namespace: WebProject
-  ScriptName: PlayerSingle
-  ScriptsFolder: Assets/Scripts/UI
-  GeneratePrefab: 0
-  PrefabFolder: Assets/Art/Prefab
-  ArchitectureFullTypeName: WebProject.WebGL
-  ViewControllerFullTypeName: 
-  SelectBtn: {fileID: 2082809205}
-  PlayerImage: {fileID: 1014824085}
---- !u!114 &2089128809
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2089128804}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 411e729afed24c62a04e2b99d9122e78, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Binds:
-  - MemberName: SelectBtn
-    Object: {fileID: 2082809205}
-  - MemberName: PlayerImage
-    Object: {fileID: 1014824085}
 --- !u!1 &2105234469
 GameObject:
   m_ObjectHideFlags: 0
@@ -1705,13 +1692,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 2912773832190146991, guid: a9dddf3382bf72b47af0d93cdcce13c2, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 2089128809}
-    - targetCorrespondingSourceObject: {fileID: 2912773832190146991, guid: a9dddf3382bf72b47af0d93cdcce13c2, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 2089128808}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a9dddf3382bf72b47af0d93cdcce13c2, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:

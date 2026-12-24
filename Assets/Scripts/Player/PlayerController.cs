@@ -1,7 +1,5 @@
 ﻿using QFramework;
 using System.Collections;
-using System.Collections.Generic;
-using UnityEditor.ShaderGraph.Internal;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -9,91 +7,127 @@ namespace WebProject
 {
     public partial class PlayerController : ViewController
     {
-        public float ExAddMagnification = 1.2f;
+        [Min(1f)] public float ExAddMagnification = 1.2f;
 
-
-        PlayerInput playerInput;
+        InputAction moveAction;
         Rigidbody2D rb2D;
         PlayerModel playerModel;
+        EquipmentSystem equipmentSystem;
         Vector2 moveDir;
-
+        SpriteRenderer spriteRenderer;
+        Color normalColor;
+        Coroutine hurtFlash;
+        bool isDead;
+        bool choosingReward;
 
         void Start()
         {
+            // CORE-LOOP: connect the scene components and use the selected character's stats.
             playerModel = this.GetModel<PlayerModel>();
-            playerInput = GetComponent<PlayerInput>();
+            equipmentSystem = this.GetSystem<EquipmentSystem>();
             rb2D = GetComponent<Rigidbody2D>();
-            playerInput.actions["Move"].performed += OnMoveInput;
-            playerInput.actions["Move"].canceled += OnMoveCanceled;
-            
+            spriteRenderer = GetComponent<SpriteRenderer>();
+            normalColor = spriteRenderer.color;
+            if (playerModel.PlayerIco != null) spriteRenderer.sprite = playerModel.PlayerIco;
+
+            moveAction = GetComponent<PlayerInput>().actions["Move"];
+            moveAction.performed += OnMoveInput;
+            moveAction.canceled += OnMoveCanceled;
         }
 
-        private void FixedUpdate()
+        void FixedUpdate()
         {
-            Move();
+            rb2D.velocity = moveDir * playerModel.speed;
+            if (moveDir.x == 0f) return;
+
+            Vector3 scale = transform.localScale;
+            scale.x = Mathf.Abs(scale.x) * Mathf.Sign(moveDir.x);
+            transform.localScale = scale;
         }
-        #region 移动脚本
-        void Move()
-        {
-            rb2D.velocity = moveDir * 5f;
-            //处理反转
-            if (moveDir.x > 0)
-            {
-                transform.localScale = new Vector3(1, 1,1);
-            }
-            else if (moveDir.x < 0)
-            {
-                transform.localScale = new Vector3(-1, 1,1);
-            }
-        }
+
         void OnMoveInput(InputAction.CallbackContext context)
         {
             moveDir = context.ReadValue<Vector2>();
         }
+
         void OnMoveCanceled(InputAction.CallbackContext context)
         {
             moveDir = Vector2.zero;
         }
-        #endregion
 
-        public void Injured()
+        public void Injured(float damage)
         {
+            if (isDead || Time.timeScale <= 0f || damage <= 0f) return;
 
+            playerModel.health = Mathf.Max(0f, playerModel.health - damage);
+            if (hurtFlash != null) StopCoroutine(hurtFlash);
+            hurtFlash = StartCoroutine(FlashOnHit());
+            if (playerModel.health <= 0f) Death();
         }
+
         public void Death()
         {
-
+            // CORE-LOOP: zero HP ends the run exactly once.
+            if (isDead) return;
+            isDead = true;
+            rb2D.velocity = Vector2.zero;
+            Time.timeScale = 0f;
+            UIKit.OpenPanel<DaethPanel>();
         }
 
-        //这里处理经验吸收和等级提升检测。
-        private void OnTriggerEnter2D(Collider2D other)
+        void OnTriggerEnter2D(Collider2D other) => TryCollectExperience(other);
+
+        // CORE-LOOP: retry pickups that began overlapping during the same physics step as a pause.
+        void OnTriggerStay2D(Collider2D other) => TryCollectExperience(other);
+
+        void TryCollectExperience(Collider2D other)
         {
-            ExperiencePoints ex = other.GetComponent<ExperiencePoints>();
-            if (ex != null)
+            if (isDead || choosingReward || Time.timeScale <= 0f) return;
+            if (!other.TryGetComponent(out ExperiencePoints experience) || !experience.TryCollect()) return;
+
+            this.SendCommand(new ExAdd(experience.experiencePonts));
+            TryOfferLevelReward();
+        }
+
+        bool TryOfferLevelReward()
+        {
+            // CORE-LOOP: apply overflow one level at a time; never pause for an empty reward pool.
+            while (playerModel.experience >= playerModel.nxtlevelnedd)
             {
-                if (playerModel.nxtlevelnedd <= playerModel.experience)
-                {
-                    //这里经验系统负责计算。
-                    Time.timeScale = 0;
-                    float nextNedd = playerModel.nxtlevelnedd * ExAddMagnification;
-                    //这里要改 12/2 没做完，其实现在也可以不做溢出继承了
-                    this.SendCommand(new LevelAdd(nextNedd));
-                    Debug.Log($"玩家升级，当前等级{playerModel.level}，当前经验{playerModel.experience}，下一级所需经验{playerModel.nxtlevelnedd}");
-                    UIKit.OpenPanel<RewardsPanel>();
-                }
-                else
-                {
-                    this.SendCommand(new ExAdd(ex.experiencePonts));
-                    Destroy(other.gameObject);
-                }   
+                float nextThreshold = playerModel.nxtlevelnedd * Mathf.Max(1f, ExAddMagnification);
+                this.SendCommand(new LevelAdd(nextThreshold));
+                var choices = equipmentSystem.DrawWeaponRewards(3);
+                if (choices.Count == 0) continue;
 
-                Debug.Log($"玩家经验" + playerModel.experience);
+                choosingReward = true;
+                Time.timeScale = 0f;
+                UIKit.OpenPanel<RewardsPanel>(new RewardsPanelData(choices, CompleteLevelReward));
+                return true;
             }
+            return false;
         }
-        private void OnDestroy()
+
+        void CompleteLevelReward(WeaponSO weapon)
         {
-            playerInput.actions["Move"].performed -= OnMoveInput;
-            playerInput.actions["Move"].canceled -= OnMoveCanceled;
+            if (!choosingReward || isDead) return;
+            equipmentSystem.AddWeaponData(weapon);
+            choosingReward = false;
+            if (!TryOfferLevelReward()) Time.timeScale = 1f;
+        }
+
+        IEnumerator FlashOnHit()
+        {
+            spriteRenderer.color = Color.red;
+            yield return new WaitForSecondsRealtime(0.1f);
+            spriteRenderer.color = normalColor;
+            hurtFlash = null;
+        }
+
+        void OnDestroy()
+        {
+            if (moveAction == null) return;
+            moveAction.performed -= OnMoveInput;
+            moveAction.canceled -= OnMoveCanceled;
         }
     }
 }

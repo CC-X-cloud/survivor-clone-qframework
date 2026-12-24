@@ -1,55 +1,71 @@
-﻿using UnityEngine;
-using QFramework;
+﻿using QFramework;
+using UnityEngine;
 using UnityEngine.Pool;
 
-// 1.请在菜单 编辑器扩展/Namespace Settings 里设置命名空间
-// 2.命名空间更改后，生成代码之后，需要把逻辑代码文件（非 Designer）的命名空间手动更改
 namespace WebProject
 {
-	public partial class Enemy : ViewController
-	{
-		public Transform target;
-		public GameObject Experience;
-		Rigidbody2D rb;
-		private IObjectPool<GameObject> ownerPool;
-		private float health = 100; // Example health value
-        void Start()
-		{
-			rb = GetComponent<Rigidbody2D>();
-		}
+    public partial class Enemy : ViewController
+    {
+        public Transform target;
+        public GameObject Experience;
 
-        private void FixedUpdate()
+        Rigidbody2D rb;
+        IObjectPool<GameObject> ownerPool;
+        EnemySO data;
+        SpriteRenderer spriteRenderer;
+        float health;
+        float nextAttackTime;
+        bool alive;
+
+        public void Init(Transform player, EnemySO config, IObjectPool<GameObject> pool)
         {
-            if (target == null)
-			{
-				return;
-			}
-			Vector3 direction = (target.position - transform.position).normalized;
-			float speed = 2f; // Adjust the speed as needed
-			rb.velocity = direction * speed;
-        
+            spriteRenderer = GetComponent<SpriteRenderer>();
+            target = player;
+            data = config;
+            ownerPool = pool;
+            if(spriteRenderer != null) spriteRenderer.sprite = config.image;
+            rb = GetComponent<Rigidbody2D>();
         }
-        public void Init(Transform player,EnemySO data,IObjectPool<GameObject> pool)
-		{
-			target = player;
-			this.health = data.health;
-			this.ownerPool = pool;
-		}
-		public void SetPos(Vector3 pos)
-		{
-			this.transform.position = pos;
-		}
-		public void TakeDamage(int damage)
-		{
-			if(health <= 0)
-			{
-				//这里要换成对象池的回收逻辑
-				ownerPool.Release(this.gameObject);
-				GameObject.Instantiate(Experience, transform.position, Quaternion.identity);
-                return;
-            }
+
+        public void PrepareForSpawn(Vector3 position)
+        {
+            // CORE-LOOP: a pooled enemy starts with fresh life, motion and attack timing.
+            health = data.health;
+            alive = true;
+            transform.position = position;
+            rb.position = position;
+            rb.velocity = Vector2.zero;
+            rb.angularVelocity = 0f;
+            nextAttackTime = Time.time + Mathf.Max(0.01f, data.attackInterval);
+        }
+
+        void FixedUpdate()
+        {
+            if (!alive || target == null) return;
+            Vector2 direction = ((Vector2)(target.position - transform.position)).normalized;
+            rb.velocity = direction * 2f;
+        }
+
+        void Update()
+        {
+            // CORE-LOOP: enemy attacks honor pause and the configured interval.
+            if (!alive || target == null || Time.timeScale <= 0f || data.enemyAttackWay == null) return;
+            if (Time.time < nextAttackTime) return;
+
+            nextAttackTime = Time.time + Mathf.Max(0.01f, data.attackInterval);
+            data.enemyAttackWay.Execute(transform, data.attackDamage);
+        }
+
+        public void TakeDamage(float damage)
+        {
+            if (!alive || damage <= 0f) return;
             health -= damage;
-			
+            if (health > 0f) return;
+
+            alive = false;
+            Vector3 dropPosition = transform.position;
+            ownerPool.Release(gameObject);
+            Instantiate(Experience, dropPosition, Quaternion.identity);
         }
-	}
+    }
 }

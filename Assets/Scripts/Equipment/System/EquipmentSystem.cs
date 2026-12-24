@@ -1,69 +1,62 @@
-﻿using QFramework;
-using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
+using QFramework;
+using UnityEngine;
 
 namespace WebProject
 {
     public class EquipmentSystem : AbstractSystem
     {
-        
-        public Dictionary<string, WeaponBase> playerOwned = new Dictionary<string, WeaponBase>();
+        readonly Dictionary<string, WeaponBase> playerOwned = new Dictionary<string, WeaponBase>();
+        readonly List<WeaponSO> weaponCatalog = new List<WeaponSO>();
+        readonly ResLoader resLoader = ResLoader.Allocate();
 
-        public List<WeaponBase> weaponAvailable = new List<WeaponBase>();
+        public IEnumerable<WeaponBase> EquippedWeapons => playerOwned.Values;
 
-        private ResLoader mResLoder = ResLoader.Allocate();
-
-        PlayerModel mPlayerModel;
-        WeaponConfigSO weaponConfigSO;
         protected override void OnInit()
         {
-            mPlayerModel = this.GetModel<PlayerModel>();
-            InitWeaponData();
-        }
-
-        void InitWeaponData()
-        {
-            weaponConfigSO = mResLoder.LoadSync<WeaponConfigSO>("WeaponConfigSO");
-            foreach (var weapon in weaponConfigSO.weaponAvailable)
+            var config = resLoader.LoadSync<WeaponConfigSO>("WeaponConfigSO");
+            var weaponIds = new HashSet<string>();
+            foreach (var weapon in config.weaponAvailable)
             {
-                //这里应该要加入攻击策略的初始化，同时把攻击策略加入到武器数据中
-                //用反射来获取攻击策略的类型，然后实例化攻击策略，并把攻击策略加入到武器数据中
-
-                //上面的方法现阶段不需要这么复杂，直接写一个工厂类来创建攻击策略，然后把攻击策略加入到武器数据中
-                //IAttackStrategy attackStrategy = mAttackStrategyFactory.CreateAttackStrategy(weapon.attackType);
-
-                //现在采用SO和接口混合模式。
-                weaponAvailable.Add(new WeaponBase(weapon));
+                if (weapon != null && !string.IsNullOrEmpty(weapon.weaponID) && weaponIds.Add(weapon.weaponID))
+                    weaponCatalog.Add(weapon);
             }
         }
-        public void RandomGetWeaponData(out WeaponBase weaponBase)
+
+        public List<WeaponSO> DrawWeaponRewards(int count)
         {
-            //后面加入判断武器升级，以及等级情况。
-            weaponBase = null;
-            int randomIndex = UnityEngine.Random.Range(0, weaponAvailable.Count);
-            weaponBase = weaponAvailable[randomIndex];
-        }
-        public void AddWeaponData(WeaponBase weaponBase)
-        {
-            if (!playerOwned.ContainsKey(weaponBase.weaponID))
+            // CORE-LOOP: draw from a fresh list without replacement; exclude maxed weapons.
+            var candidates = new List<WeaponSO>();
+            foreach (var weapon in weaponCatalog)
             {
-                playerOwned.Add(weaponBase.weaponID, weaponBase);
+                if (!playerOwned.TryGetValue(weapon.weaponID, out WeaponBase owned) || !owned.IsLevelMax())
+                    candidates.Add(weapon);
             }
+
+            int drawCount = Mathf.Clamp(count, 0, candidates.Count);
+            var results = new List<WeaponSO>(drawCount);
+            for (int i = 0; i < drawCount; i++)
+            {
+                int index = Random.Range(0, candidates.Count);
+                results.Add(candidates[index]);
+                candidates.RemoveAt(index);
+            }
+            return results;
+        }
+
+        public void AddWeaponData(WeaponSO config)
+        {
+            if (playerOwned.TryGetValue(config.weaponID, out WeaponBase owned))
+                owned.LevelUp();
             else
-            {
-                //玩家已经拥有了这个武器，升级武器等级
-                //如果武器等级已经达到最大等级，则不再升级，同时从可获得武器列表中移除该武器
-                WeaponBase cur = playerOwned[weaponBase.weaponID];
-                if (cur.IsLevelMax())
-                {
-                    weaponAvailable.Remove(cur);
-                }
-                cur.LevelUp();
-            }
+                playerOwned.Add(config.weaponID, new WeaponBase(config));
         }
-        public void InitPlayerWeapon(WeaponSO mSO)
+
+        public void InitPlayerWeapon(WeaponSO config)
         {
-            playerOwned[mSO.weaponID] = new WeaponBase(mSO);
+            // CORE-LOOP: configuration is shared, but equipped runtime state belongs to one run.
+            playerOwned.Clear();
+            if (config != null) AddWeaponData(config);
         }
     }
 }

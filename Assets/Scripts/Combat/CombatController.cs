@@ -1,30 +1,25 @@
 ﻿using QFramework;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
-namespace WebProject {
+namespace WebProject
+{
     public partial class CombatController : ViewController
     {
-        EquipmentSystem mEquipmentSystem;
+        EquipmentSystem equipmentSystem;
 
-        public void Start()
+        void Start()
         {
-            mEquipmentSystem = this.GetSystem<EquipmentSystem>();
+            equipmentSystem = this.GetSystem<EquipmentSystem>();
         }
-        public void Update()
-        {
-            Attack();
-        }
+
+        void Update() => Attack();
+
         public void Attack()
         {
-            // 获取当前武器的攻击策略
-            foreach (var weapon in mEquipmentSystem.playerOwned)
-            {
-                WeaponBase cur = weapon.Value;
-                cur.DoAttack(this.transform, Time.fixedTime);
-            }
+            // CORE-LOOP: Update still runs at timeScale 0; combat must explicitly stop.
+            if (Time.timeScale <= 0f) return;
+            foreach (var weapon in equipmentSystem.EquippedWeapons)
+                weapon.DoAttack(transform, Time.time);
         }
     }
-    
 }

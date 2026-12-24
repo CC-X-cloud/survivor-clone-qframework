@@ -1,33 +1,30 @@
-﻿using UnityEngine;
-using QFramework;
+﻿using QFramework;
+using UnityEngine.SceneManagement;
 
-// 1.请在菜单 编辑器扩展/Namespace Settings 里设置命名空间
-// 2.命名空间更改后，生成代码之后，需要把逻辑代码文件（非 Designer）的命名空间手动更改
 namespace WebProject
 {
-	public partial class PlayerSingle : ViewController
-	{
-		private PlayerSO mPlayerSO;
-		private ResLoader mResLoder;
+    public partial class PlayerSingle : ViewController
+    {
+        PlayerSO player;
+
         public void Init(PlayerSO playerSO)
         {
-			mResLoder = ResLoader.Allocate();
-            mPlayerSO = playerSO;
-			PlayerImage.sprite = mPlayerSO.playerImage;
+            player = playerSO;
+            PlayerImage.sprite = player.playerImage;
         }
+
         void Start()
-		{
-			SelectBtn.onClick.AddListener(() =>
-			{
-                SelectPlayer();
-				mResLoder.LoadSceneSync("GamePlay");
-            });
+        {
+            SelectBtn.onClick.AddListener(SelectPlayer);
         }
 
-		void SelectPlayer()
-		{
-			this.SendCommand(new PlayerModelInitCommand(mPlayerSO));
+        void SelectPlayer()
+        {
+            // CORE-LOOP: close the tracked panel before leaving the menu scene.
+            this.SendCommand(new PlayerModelInitCommand(player));
+            UnityEngine.Time.timeScale = 1f;
+            UIKit.ClosePanel<PlayerSelect>();
+            SceneManager.LoadScene("GamePlay");
         }
-
     }
 }

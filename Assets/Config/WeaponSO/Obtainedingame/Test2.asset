@@ -15,7 +15,7 @@ MonoBehaviour:
   weaponID: Test2
   attackInterval: 1
   attackHarm: 10
-  level: 0
-  maxLevel: 0
+  level: 1
+  maxLevel: 5
   icon: {fileID: 21300000, guid: 1d46a9202e88bef4894802cc8b517a3c, type: 3}
   AttackStrategy: {fileID: 11400000, guid: c9b0000b85a17b04da170d61eb87b0e8, type: 2}

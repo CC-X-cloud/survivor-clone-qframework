@@ -12,7 +12,6 @@ namespace WebProject
     public class PlayerModelInitCommand : AbstractCommand
     {
         PlayerSO mInitSO;
-        PlayerModel mModel;
         
         public PlayerModelInitCommand(PlayerSO initSO)
         {
@@ -20,12 +19,9 @@ namespace WebProject
         }
         protected override void OnExecute()
         {
-            mModel = this.GetModel<PlayerModel>();
-            mModel.health = mInitSO.health;
-            mModel.speed = mInitSO.speed;
+            this.GetModel<PlayerModel>().ResetRun(mInitSO);
             this.GetSystem<EquipmentSystem>().InitPlayerWeapon(mInitSO.startingWeapon);
         }
     }
 
 }
-

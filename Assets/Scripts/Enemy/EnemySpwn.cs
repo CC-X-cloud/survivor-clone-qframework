@@ -1,57 +1,51 @@
-﻿using UnityEngine;
-using QFramework;
-using System.Collections.Generic;
+﻿using QFramework;
+using UnityEngine;
 
-// 1.请在菜单 编辑器扩展/Namespace Settings 里设置命名空间
-// 2.命名空间更改后，生成代码之后，需要把逻辑代码文件（非 Designer）的命名空间手动更改
 namespace WebProject
 {
-	public partial class EnemySpwn : ViewController
-	{
-		//测试字段
-		public GameObject EnemyPrefab;
-		public List<EnemySO> EnemyConfig;
-		
-		//这是单个对象池的数量，后面可以加一个同屏总数量。
-		public int maxCount = 100;
-		public GenerateWaveSO generateWaveSO;
-		public Transform player;
+    public partial class EnemySpwn : ViewController
+    {
+        public GameObject EnemyPrefab;
+        [Min(1)] public int maxCount = 100;
+        [Min(0.01f)] public float spawnInterval = 0.5f;
+        public GenerateWaveSO generateWaveSO;
+        public Transform player;
 
-        Camera Camera;
-
-		EnemyPoolSystems poolsSystem;
+        EnemyPoolSystems poolsSystem;
+        float elapsedTime;
+        float[] nextSpawnTimes;
 
         void Start()
-		{
-			Camera = Camera.main;
-			poolsSystem = new EnemyPoolSystems(EnemyPrefab,player,Camera,maxCount);
+        {
+            poolsSystem = new EnemyPoolSystems(EnemyPrefab, player, Camera.main, maxCount);
+            var waves = generateWaveSO.waveSingleSOs;
+            nextSpawnTimes = new float[waves.Count];
+            for (int i = 0; i < waves.Count; i++)
+                nextSpawnTimes[i] = waves[i].GenerateStartTime;
         }
 
-		void Update()
-		{
-			GenerateLogic();
+        void Update()
+        {
+            // CORE-LOOP: wave windows use elapsed play time, with one batch per spawn interval.
+            if (Time.timeScale <= 0f) return;
+            elapsedTime += Time.deltaTime;
+            int active = poolsSystem.GetCountActiveAll();
+            if (active >= maxCount) return;
+
+            var waves = generateWaveSO.waveSingleSOs;
+            for (int i = 0; i < nextSpawnTimes.Length; i++)
+            {
+                var wave = waves[i];
+                if (elapsedTime < nextSpawnTimes[i] || elapsedTime >= wave.GenerateEndTime) continue;
+
+                nextSpawnTimes[i] = elapsedTime + Mathf.Max(0.01f, spawnInterval);
+                foreach (var enemy in wave.enemySO)
+                {
+                    if (active >= maxCount) return;
+                    poolsSystem.GetPool(enemy).Get();
+                    active++;
+                }
+            }
         }
-	
-		//生成逻辑
-		void GenerateLogic()
-		{
-			foreach(var Wave in generateWaveSO.waveSingleSOs)
-			{
-				if(Time.unscaledDeltaTime > Wave.GenerateStartTime && Time.unscaledDeltaTime < Wave.GenerateEndTime)
-				{
-					//生成怪物逻辑注入EnemySO和玩家坐标引用
-					SingleWaveGenerate(Wave);
-				}
-			}
-		}
-		void SingleWaveGenerate(WaveSingleSO Wave)
-		{
-			if(poolsSystem.GetCountActiveAll() > maxCount) return;
-			//可以加入权重生成。
-			foreach(var data in Wave.enemySO)
-			{
-				poolsSystem.GetPool(data).Get();
-			}
-		}
     }
 }

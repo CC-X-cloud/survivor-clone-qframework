@@ -41,13 +41,13 @@ namespace WebProject
                     Enemy enemyComp = obj.GetComponent<Enemy>();
                     //这里初始化可能有问题无法依赖注入需要的对象池
                     enemyComp.Init(Player,data,pool);
-                    enemyComp.SetPos(calculate.AroundGenerate());
+
                     return obj;
                     },
                 actionOnGet: (obj) =>
                 {
+                    obj.GetComponent<Enemy>().PrepareForSpawn(calculate.AroundGenerate()); // CORE-LOOP: reset before exposing the enemy.
                     obj.SetActive(true);
-                    obj.GetComponent<Enemy>().SetPos(calculate.AroundGenerate());
                 },
                 actionOnRelease: (obj) => obj.SetActive(false),
                 actionOnDestroy: obj => GameObject.Destroy(obj),

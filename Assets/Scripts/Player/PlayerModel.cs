@@ -1,27 +1,27 @@
 ﻿using QFramework;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class PlayerModel : AbstractModel
 {
-    public float health;
-    public int level;
+    const float InitialLevelThreshold = 100f;
+
+    public float health = 100f;
+    public int level = 1;
     public float experience;
-    public float nxtlevelnedd;
-    public float speed;
+    public float nxtlevelnedd = InitialLevelThreshold;
+    public float speed = 5f;
+    public Sprite PlayerIco;
 
-    public PlayerModel()
+    // CORE-LOOP: the QFramework model outlives scenes, so reset it on every character selection.
+    public void ResetRun(PlayerSO player)
     {
-        health = 100;
+        health = player.health;
         level = 1;
-        experience = 0;
-        nxtlevelnedd = 100;
-        speed = 5f;
+        experience = 0f;
+        nxtlevelnedd = InitialLevelThreshold;
+        speed = player.speed;
+        PlayerIco = player.playerImage;
     }
 
-    protected override void OnInit()
-    {
-        
-    }
+    protected override void OnInit() { }
 }
